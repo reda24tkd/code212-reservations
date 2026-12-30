@@ -109,6 +109,8 @@ pipeline {
         booleanParam(name: 'SONAR_ENABLED', defaultValue: true, description: 'Analyser avec SonarQube et attendre le Quality Gate')
         string(name: 'SONAR_INSTALLATION', defaultValue: 'SonarQube', description: 'Installation déclarée dans Jenkins')
         string(name: 'SONAR_PROJECT_KEY', defaultValue: 'code212-reservations', description: 'Projet SonarQube du labo')
+        booleanParam(name: 'PROMOUVOIR', defaultValue: false, description: 'TP6 : demander une approbation sous main')
+        string(name: 'RECETTE_PORT', defaultValue: '18082', description: 'Port local attribué au binôme')
     }
 
     stages {
@@ -190,6 +192,66 @@ pipeline {
             when { expression { params.SONAR_ENABLED } }
             steps {
                 echo 'Quality Gate accepté : livraison de démonstration autorisée (aucun déploiement ici)'
+            }
+        }
+        stage('Archiver le JAR validé') {
+            agent { label "${params.LINUX_AGENT_LABEL}" }
+            steps {
+                script {
+                    checkoutPinned()
+                    unstash 'build-jdk17'
+                    sh """
+                        set -eu
+                        sha256sum target/reservations-1.0.0.jar > target/reservations-1.0.0.jar.sha256
+                        cat target/reservations-1.0.0.jar.sha256
+                        printf 'SHA=%s JOB=%s BUILD=%s\n' "\$SOURCE_SHA" "\$JOB_NAME" "\$BUILD_NUMBER" > target/provenance.txt
+                    """
+                    archiveArtifacts artifacts: 'target/reservations-1.0.0.jar,target/reservations-1.0.0.jar.sha256,target/provenance.txt', fingerprint: true
+                    stash name: 'jar-valide', includes: 'target/reservations-1.0.0.jar,target/reservations-1.0.0.jar.sha256,target/provenance.txt,scripts/promote-jar.sh'
+                }
+            }
+        }
+
+        stage('Approbation humaine') {
+            when {
+                beforeInput true
+                allOf {
+                    branch 'main'
+                    not { changeRequest() }
+                    expression { params.PROMOUVOIR }
+                }
+            }
+            options { timeout(time: 5, unit: 'MINUTES') }
+            input {
+                message "Promouvoir le JAR validé du commit ${env.SOURCE_SHA} ?"
+                ok 'Approuver'
+                submitterParameter 'APPROBATEUR'
+            }
+            steps {
+                echo "APPROBATION_ACCORDEE par ${env.APPROBATEUR}"
+            }
+        }
+
+        stage('Recette du JAR archivé') {
+            when {
+                beforeAgent true
+                allOf {
+                    branch 'main'
+                    not { changeRequest() }
+                    expression { params.PROMOUVOIR }
+                }
+            }
+            agent { label "${params.LINUX_AGENT_LABEL}" }
+            steps {
+                deleteDir()
+                unstash 'jar-valide'
+                sh 'cat target/provenance.txt'
+                sh 'sh scripts/promote-jar.sh "$RECETTE_PORT"'
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'preuves/promotion/**', allowEmptyArchive: true
+                }
             }
         }
     }
