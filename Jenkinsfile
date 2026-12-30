@@ -6,8 +6,8 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'SEUIL_COUVERTURE', defaultValue: false,
-                     description: 'Essai TP2 : seuil de lignes de 95 % sur tout le code')
+        string(name: 'COUVERTURE_MIN', defaultValue: '40',
+               description: 'Seuil de lignes global en %. Essayer 95 pour un refus; 0 désactive le seuil.')
     }
 
     stages {
@@ -30,9 +30,11 @@ pipeline {
         stage('Couverture du code') {
             steps {
                 script {
-                    if (params.SEUIL_COUVERTURE) {
+                    def minimum = params.COUVERTURE_MIN.toDouble()
+                    if (minimum < 0 || minimum > 100) { error 'Seuil hors intervalle 0-100' }
+                    if (minimum > 0) {
                         recordCoverage tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']],
-                            qualityGates: [[threshold: 95.0, metric: 'LINE', baseline: 'PROJECT', criticality: 'FAILURE']]
+                            qualityGates: [[threshold: minimum, metric: 'LINE', baseline: 'PROJECT', criticality: 'FAILURE']]
                     } else {
                         recordCoverage tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']]
                     }
