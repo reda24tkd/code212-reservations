@@ -36,6 +36,13 @@ public final class ServiceReservations {
         return reservations.removeIf(reservation -> reservation.id() == id);
     }
 
+    /** Retourne un instantané des réservations du matériel demandé. */
+    public synchronized List<Reservation> listerParMateriel(String code) {
+        return reservations.stream()
+            .filter(reservation -> reservation.materiel().equals(code))
+            .toList();
+    }
+
     public synchronized List<Reservation> lister() {
         return List.copyOf(reservations);
     }
