@@ -46,6 +46,20 @@ class ServiceReservationsTest {
     }
 
     @Test
+    void filtreParMaterielExclutLesAutresEquipements() {
+        var camera = service.reserver("CAM-01", "Equipe A", debut, debut.plusHours(1));
+        service.reserver("VR-01", "Equipe B", debut, debut.plusHours(1));
+        assertEquals(java.util.List.of(camera), service.listerParMateriel("CAM-01"));
+    }
+
+    @Test
+    void filtreParMaterielPeutRetournerUneListeVide() {
+        service.reserver("VR-01", "Equipe A", debut, debut.plusHours(1));
+        assertTrue(service.listerParMateriel("CAM-01").isEmpty());
+        assertTrue(new ServiceReservations().listerParMateriel("CAM-01").isEmpty());
+    }
+
+    @Test
     void refuseUnMaterielInconnu() {
         assertThrows(IllegalArgumentException.class, () ->
             service.reserver("INCONNU", "Equipe A", debut, debut.plusHours(1)));
