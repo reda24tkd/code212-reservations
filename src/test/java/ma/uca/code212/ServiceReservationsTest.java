@@ -10,6 +10,14 @@ class ServiceReservationsTest {
     private final LocalDateTime debut = LocalDateTime.of(2026, 12, 15, 9, 0);
 
     @Test
+    void listeRetourneeEstUnInstantane() {
+        var avant = service.lister();
+        service.reserver("CAM-01", "Equipe A", debut, debut.plusHours(1));
+        assertTrue(avant.isEmpty());
+        assertEquals(1, service.lister().size());
+    }
+
+    @Test
     void reservationValideApparaitDansLaListe() {
         var reservation = service.reserver("CAM-01", "Equipe A", debut, debut.plusHours(1));
         assertEquals(1, service.lister().size());
