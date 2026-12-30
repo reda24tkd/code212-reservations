@@ -1,3 +1,6 @@
 target/
 .idea/
 *.iml
+
+.m2-repo/
+preuves/
