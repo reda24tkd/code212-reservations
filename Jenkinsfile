@@ -16,6 +16,11 @@ pipeline {
             steps {
                 sh 'mvn -B clean verify'
             }
+            post {
+                always {
+                    junit testResults: 'target/surefire-reports/TEST-*.xml'
+                }
+            }
         }
     }
 }
