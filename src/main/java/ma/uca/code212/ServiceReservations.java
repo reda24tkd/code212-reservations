@@ -43,6 +43,10 @@ public final class ServiceReservations {
             .toList();
     }
 
+    public synchronized BilanReservations bilan() {
+        return BilanReservations.calculer(lister());
+    }
+
     public synchronized List<Reservation> lister() {
         return List.copyOf(reservations);
     }
