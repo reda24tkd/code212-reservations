@@ -105,7 +105,7 @@ pipeline {
         string(name: 'LOCAL_JDK17', defaultValue: '', description: 'Chemin JDK 17 sur agent Linux, uniquement diagnostic')
         string(name: 'LOCAL_JDK21', defaultValue: '', description: 'Chemin JDK 21 sur agent Linux, uniquement diagnostic')
         choice(name: 'EXECUTION_MODE', choices: ['PARALLEL', 'SEQUENTIAL'], description: 'Comparer le même SHA avec mêmes caches')
-        string(name: 'COUVERTURE_MIN', defaultValue: '40', description: 'Seuil global lignes (95 = scénario de refus)')
+        string(name: 'COUVERTURE_MIN', defaultValue: '80', description: 'Seuil global lignes en % (0 = mesure sans seuil)')
         booleanParam(name: 'SONAR_ENABLED', defaultValue: true, description: 'Analyser avec SonarQube et attendre le Quality Gate')
         string(name: 'SONAR_INSTALLATION', defaultValue: 'SonarQube', description: 'Installation déclarée dans Jenkins')
         string(name: 'SONAR_PROJECT_KEY', defaultValue: 'code212-reservations', description: 'Projet SonarQube du labo')
@@ -168,7 +168,13 @@ pipeline {
                         withSonarQubeEnv(params.SONAR_INSTALLATION) {
                             withEnv(["TP_SONAR_KEY=${params.SONAR_PROJECT_KEY}"]) {
                                 inEnvironment('17', params.MAVEN_IMAGE_17) {
-                                    sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar -Dsonar.projectKey="$TP_SONAR_KEY" -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+                                    // Dans le conteneur, l'utilisateur Jenkins n'a pas de HOME accessible.
+                                    if (params.BUILD_ENV == 'DOCKER') {
+                                        env.SONAR_MAVEN_OPTIONS = "-Dmaven.repo.local=${env.WORKSPACE}/.m2-repo -Duser.home=${env.WORKSPACE}"
+                                    } else {
+                                        env.SONAR_MAVEN_OPTIONS = ''
+                                    }
+                                    sh 'mvn -B $SONAR_MAVEN_OPTIONS org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar -Dsonar.projectKey="$TP_SONAR_KEY" -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
                                 }
                             }
                         }
@@ -213,8 +219,9 @@ pipeline {
         }
 
         stage('Approbation humaine') {
+            // La condition est évaluée avant les steps : hors main ou sur une PR,
+            // aucune approbation n'est demandée.
             when {
-                beforeInput true
                 allOf {
                     branch 'main'
                     not { changeRequest() }
@@ -222,13 +229,16 @@ pipeline {
                 }
             }
             options { timeout(time: 5, unit: 'MINUTES') }
-            input {
-                message "Promouvoir le JAR validé du commit ${env.SOURCE_SHA} ?"
-                ok 'Approuver'
-                submitterParameter 'APPROBATEUR'
-            }
             steps {
-                echo "APPROBATION_ACCORDEE par ${env.APPROBATEUR}"
+                script {
+                    // Step input et non directive input : la directive affichait
+                    // « commit null », SOURCE_SHA étant défini pendant le build.
+                    def approbateur = input(
+                        message: "Promouvoir le JAR validé du commit ${env.SOURCE_SHA} ?",
+                        ok: 'Approuver',
+                        submitterParameter: 'APPROBATEUR')
+                    echo "APPROBATION_ACCORDEE par ${approbateur ?: 'non précisé'} pour ${env.SOURCE_SHA}"
+                }
             }
         }
 

@@ -36,7 +36,8 @@ Enregistrer le SHA, build et nom job pour les trois états. Preuve : étapes Che
   La nouvelle méthode listerParMateriel filtre le code du matériel ; deux tests couvrent l'exclusion et l'absence de résultat.
 - Reproduire le seuil facultatif avec tp2-07-seuil : 95 d'abord (refus), puis 40 (référence justifiée
   par la couverture globale mesurée, à augmenter au fil des tests HTTP). Le seuil porte sur tout le projet,
-  pas uniquement le service métier. Pour ne pas bloquer le build TP4 sans test, utilisez 0 pendant ce scénario.
+  pas uniquement le service métier. Depuis l'ajout des tests HTTP (ApplicationTest), le pipeline final exige 80 % des lignes.
+  Pour ne pas bloquer le build TP4 sans test, utilisez 0 pendant ce scénario.
 - Démontrer les chiffres du rapport JaCoCo : `python3 scripts/coverage.py chemin/vers/jacoco.xml`.
 
 ## TP3 — Multibranch / Pull Request
@@ -104,7 +105,8 @@ fichier provenance.txt, SHA-256 et build. Le stash réutilise les sorties du bui
 Lancer main et approuver en moins de 5 minutes ; vérifier la console :
 SHA256 OK, lancement, HTTP 200, contenu ok et PROCESSUS_ARRETE. Capturer l'input et les traces.
 Relancer une PR, même avec PROMOUVOIR=true : l'input et la recette sont automatiquement ignorés,
-car `when { beforeInput true; branch 'main'; not { changeRequest() } }`.
+car la condition `when { branch 'main'; not { changeRequest() } }` est évaluée avant les steps du stage.
+Le message de l'input doit afficher le SHA complet du commit promu.
 Relancer main, refuser via Abort ou attendre expiration : la recette ne doit pas démarrer.
 Aucun identifiant de cible distante n'est nécessaire pour la recette locale. Si le labo impose
 une cible authentifiée, ajouter withCredentials avec l'identifiant Jenkins fourni et ne jamais
