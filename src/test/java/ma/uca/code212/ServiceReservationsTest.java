@@ -31,6 +31,14 @@ class ServiceReservationsTest {
     }
 
     @Test
+    void chevauchementEstSymetriqueAuxBornesAdjacentes() {
+        var premier = new Reservation(1, "CAM-01", "Equipe A", debut, debut.plusHours(1));
+        var second = new Reservation(2, "CAM-01", "Equipe B", debut.plusHours(1), debut.plusHours(2));
+        assertFalse(premier.chevauche(second));
+        assertFalse(second.chevauche(premier));
+    }
+
+    @Test
     void materielsDistinctsPeuventEtreReservesEnMemeTemps() {
         service.reserver("CAM-01", "Equipe A", debut, debut.plusHours(1));
         service.reserver("VR-01", "Equipe B", debut, debut.plusHours(1));
