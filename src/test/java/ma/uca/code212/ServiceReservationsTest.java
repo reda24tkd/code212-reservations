@@ -39,6 +39,14 @@ class ServiceReservationsTest {
     }
 
     @Test
+    void creneauInclusChevaucheDansLesDeuxSens() {
+        var large = new Reservation(1, "CAM-01", "Equipe A", debut, debut.plusHours(2));
+        var inclus = new Reservation(2, "CAM-01", "Equipe B", debut.plusMinutes(30), debut.plusHours(1));
+        assertTrue(large.chevauche(inclus));
+        assertTrue(inclus.chevauche(large));
+    }
+
+    @Test
     void materielsDistinctsPeuventEtreReservesEnMemeTemps() {
         service.reserver("CAM-01", "Equipe A", debut, debut.plusHours(1));
         service.reserver("VR-01", "Equipe B", debut, debut.plusHours(1));
