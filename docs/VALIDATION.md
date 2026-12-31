@@ -7,7 +7,7 @@
 1. Décompressez le kit livré. Pour conserver l'historique, clonez le fichier bundle :
    `git clone projet1-code212.bundle code212-reservations`.
 2. Vérifiez `git tag --list`, `git log --oneline --all`, `git status`.
-3. Créez un nouveau dépôt GitHub vide réservé au TP ; configurez `git remote set-url origin <URL_GITHUB_DU_BINOME>`.
+3. Créez un nouveau dépôt GitHub vide réservé au TP ; configurez `git remote set-url origin <URL_DU_DEPOT>`.
    Ne forcez jamais le push vers un dépôt où d'autres travaux sont présents.
 4. Pour rejouer les TP historiques, poussez dans cet ordre vers main (fast-forward uniquement) :
    `git push origin refs/tags/tp1-01-base:refs/heads/main`, puis le tag suivant.

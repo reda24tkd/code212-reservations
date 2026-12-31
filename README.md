@@ -29,7 +29,7 @@ Les réservations et annulations sont exercées depuis les tests métier. Le ser
 - `scripts/promote-jar.sh` : recette HTTP et contrôle du JAR validé.
 - `scripts/compare-jdks-locaux.sh` : comparaison locale complémentaire, hors Docker.
 - `scripts/coverage.py` : extraction reproductible des compteurs JaCoCo.
-- `docs/VALIDATION.md` : procédure détaillée, preuves et points à renseigner.
+- `docs/VALIDATION.md` : procédure détaillée et relevé des preuves.
 
 ## Historique des exercices
 
