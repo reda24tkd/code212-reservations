@@ -23,7 +23,7 @@ Les réservations et annulations sont exercées depuis les tests métier. Le ser
 ## Structure
 
 - `src/main/java` : socle métier, filtre des réservations et bilan métier.
-- `src/test/java` : tests JUnit 5 de réservation, filtre et bilan.
+- `src/test/java` : tests JUnit 5 de réservation, filtre, bilan et routes HTTP.
 - `pom.xml` : Maven, Surefire et JaCoCo versionnés.
 - `Jenkinsfile` : pipeline cumulatif TP1–TP6, mode Docker par défaut.
 - `scripts/promote-jar.sh` : recette HTTP et contrôle du JAR validé.
@@ -62,7 +62,7 @@ Les images par défaut sont des exemples versionnés : **confirmer les référen
 | BUILD_ENV | DOCKER pour le TP5 ; LOCAL_JDKS pour un diagnostic local distinct |
 | MAVEN_IMAGE_17 et MAVEN_IMAGE_21 | maven:3.9.9-eclipse-temurin-17 et -21 (à valider au labo) |
 | EXECUTION_MODE | PARALLEL ou SEQUENTIAL |
-| COUVERTURE_MIN | 40 % des lignes globales, valeur de référence modeste ; 95 pour refus |
+| COUVERTURE_MIN | 80 % des lignes globales ; 0 pour mesurer sans seuil. L'essai historique tp2-07-seuil utilisait 95 (refus) puis 40, avant l'ajout des tests HTTP |
 | SONAR_ENABLED | true ; false uniquement pour diagnostic, sans verdict SonarQube |
 | SONAR_INSTALLATION | SonarQube ; nom exact dans Manage Jenkins |
 | SONAR_PROJECT_KEY | code212-reservations ; clé réelle du projet de TP |
@@ -71,7 +71,7 @@ Les images par défaut sont des exemples versionnés : **confirmer les référen
 | LOCAL_JDK17 / LOCAL_JDK21 | chemins Linux, seulement avec LOCAL_JDKS |
 
 Pour TP6, ne pas confondre le job Pipeline simple `reservations-ci` et le Multibranch.
-Le stage d'approbation est ignoré hors branche main, avant l'input.
+Le stage d'approbation est ignoré hors branche main, avant l'input. Le message d'approbation affiche le SHA du commit promu.
 Le JAR provient du build JDK 17 et est transféré dans le même build par stash/unstash.
 La livraison ne recompile jamais. L'empreinte cryptographique SHA-256 est vérifiée avant lancement.
 
